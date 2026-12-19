@@ -296,7 +296,7 @@ public class RolodexSearchScreen extends Screen {
 
             if (actualIndex < this.listEntries.size()) {
                 btn.active = true;
-                btn.visible = true;
+                btn.setVisible(true);
 
                 RowEntry entry = this.listEntries.get(actualIndex);
                 if (groupByVillager && !entry.isHeader()) {
@@ -308,7 +308,7 @@ public class RolodexSearchScreen extends Screen {
                 }
             } else {
                 btn.active = false;
-                btn.visible = false;
+                btn.setVisible(false);
             }
         }
 
@@ -316,10 +316,12 @@ public class RolodexSearchScreen extends Screen {
         this.nextButton.active = (this.scrollOffset + 1) * this.tradesPerPage < this.listEntries.size();
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+
+        super.extractRenderState(graphics);
 
         String titleText = "Trade Tracker";
         graphics.text(this.font, titleText, this.width / 2 - this.font.width(titleText) / 2, 12, ARGB.white(1.0F));
@@ -332,7 +334,7 @@ public class RolodexSearchScreen extends Screen {
 
         for (int i = 0; i < this.tradesPerPage; i++) {
             Button btn = this.tradeButtons.get(i);
-            if (!btn.visible) continue;
+            if (!btn.isVisible()) continue;
 
             int actualIndex = (this.scrollOffset * this.tradesPerPage) + i;
             if (actualIndex >= this.listEntries.size()) continue;
@@ -443,13 +445,14 @@ public class RolodexSearchScreen extends Screen {
                 drawX += 22;
 
                 maxWidth =btn.getWidth() - (drawX - btn.getX()) - 5;
+                if (!groupByVillager && TradeTrackerConfig.showDistance) {
+                    maxWidth -= this.font.width(distanceText) + 5; // +12 für klaren Abstand vor "62m"
+                }
+
                 nameTextWidth = this.font.width(trade.niceResultName);
                 if(!(nameTextWidth> maxWidth)){
                     graphics.text(this.font, trade.niceResultName, drawX, drawY + 4, 0xFF55FF55);
                 }else {
-                    if (!groupByVillager && TradeTrackerConfig.showDistance) {
-                        maxWidth -= this.font.width(distanceText) + 5;
-                    }
                     graphics.enableScissor(drawX, drawY - 2, drawX + maxWidth, drawY + 12);
 
 
